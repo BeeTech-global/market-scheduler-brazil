@@ -122,6 +122,8 @@ export default class BrazilianHolidays {
 
   private proclamacaoDaRepublica = '11-15';
 
+  private conscienciaNegra = '11-20';
+
   private vesperaDeNatal = '12-24';
 
   private natal = '12-25';
@@ -136,6 +138,7 @@ export default class BrazilianHolidays {
     this.nossaSenhora,
     this.finados,
     this.proclamacaoDaRepublica,
+    this.conscienciaNegra,
     this.vesperaDeNatal,
     this.natal,
     this.reveillon,

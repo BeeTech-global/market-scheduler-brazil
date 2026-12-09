@@ -1,5 +1,6 @@
-import { Moment } from 'moment';
+import { Duration, Moment } from 'moment';
 import moment from 'moment-business-days';
+import momentTz from 'moment-timezone';
 
 export default class MarketScheduler {
   // @cutTimeUtc expected to match "HH:mm" format
@@ -74,6 +75,57 @@ export default class MarketScheduler {
     return `${moment(date).format(this.dateFormat)} ${this.cutTimeUtc}:00`;
   }
 
+  public addBusinessHours(
+    start: string | Date,
+    hours: number,
+    openTime: string,
+    closeTime: string,
+    timezone: string,
+  ): string {
+    const open = moment.duration(openTime);
+    const close = moment.duration(closeTime);
+
+    if (!(hours > 0)) {
+      throw new Error(`Invalid hours amount: ${hours}`);
+    }
+
+    if (open.asMilliseconds() >= close.asMilliseconds()) {
+      throw new Error(`Invalid business window: ${openTime}-${closeTime}`);
+    }
+
+    if (!momentTz.tz.zone(timezone)) {
+      throw new Error(`Invalid timezone: ${timezone}`);
+    }
+
+    const startMoment = momentTz.tz(start, timezone);
+
+    if (!startMoment.isValid()) {
+      throw new Error(`Invalid start date: ${start}`);
+    }
+
+    let cursor = startMoment.clone();
+    const opening = cursor.clone().startOf('day').add(open);
+    const closing = cursor.clone().startOf('day').add(close);
+
+    if (!cursor.isBusinessDay() || cursor.isSameOrAfter(closing)) {
+      cursor = this.nextBusinessDayOpening(cursor, open);
+    } else if (cursor.isBefore(opening)) {
+      cursor = opening;
+    }
+
+    let remaining = hours * 60;
+
+    let minutesToCloseWindow = this.minutesUntilClosing(cursor, close);
+
+    while (remaining > minutesToCloseWindow) {
+      remaining -= minutesToCloseWindow;
+      cursor = this.nextBusinessDayOpening(cursor, open);
+      minutesToCloseWindow = this.minutesUntilClosing(cursor, close);
+    }
+
+    return cursor.add(remaining, 'minutes').toISOString();
+  }
+
   public set holidays(holidays: string[]) {
     moment.updateLocale('us', {
       holidays,
@@ -88,6 +140,14 @@ export default class MarketScheduler {
   }
 
   private currentHolidays: string[] = [];
+
+  private nextBusinessDayOpening(day: Moment, open: Duration): Moment {
+    return day.clone().startOf('day').nextBusinessDay().add(open);
+  }
+
+  private minutesUntilClosing(day: Moment, close: Duration): number {
+    return day.clone().startOf('day').add(close).diff(day, 'minutes', true);
+  }
 
   private getOpenTime(): Moment {
     const secondsAmount = moment.duration(this.openTimeUtc).asSeconds();
