@@ -32,4 +32,11 @@ describe('BrazilianHolidays', () => {
 
     expect(holidays).not.toContain('2022-10-10');
   });
+
+  it('Should consider 11-20 (Consciência Negra) a holiday', () => {
+    const brazilianHolidays = new BrazilianHolidays(2026);
+    const holidays = brazilianHolidays.getAll();
+
+    expect(holidays).toContain('2026-11-20');
+  });
 });
