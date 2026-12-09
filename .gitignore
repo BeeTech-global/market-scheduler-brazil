@@ -36,3 +36,4 @@ dev.db
 
 #jest
 jest_0/
+.test-cache

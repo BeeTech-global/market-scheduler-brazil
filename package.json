@@ -1,9 +1,12 @@
 {
   "name": "@beetech/market-scheduler-brazil",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "description": "A moment-business-days wrapper concerning Financial Operations based in Brazil",
   "main": "build/src/index.js",
   "types": "build/src/index.d.ts",
+  "files": [
+    "build/src"
+  ],
   "engines": {
     "node": ">=12.22.5",
     "npm": ">=6.14.14"
@@ -11,7 +14,9 @@
   "scripts": {
     "test": "npm run build:dev && node_modules/.bin/jest test/unit --no-cache",
     "coverage": "node_modules/.bin/jest test/unit --no-cache --coverage",
+    "test:ci": "jest test/unit --coverage",
     "lint": "node_modules/.bin/eslint src test --ext .js,.ts",
+    "lint:ci": "npm run lint",
     "lint:fix": "node_modules/.bin/eslint src test --ext .js,.ts --fix",
     "build": "node_modules/.bin/tsc --build tsconfig.json",
     "build:dev": "node_modules/.bin/tsc --build tsconfig-dev.json",
